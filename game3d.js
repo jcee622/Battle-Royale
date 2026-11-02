@@ -10,6 +10,14 @@ const TILE = 4;
 const GRID = 24;
 const WORLD = GRID * TILE;
 const BOT_COUNT = 9;
+const GUNS = [
+  { id: "ak45", name: "AK-45", type: "ASSAULT RIFLE", mode: "AUTO", ammoType: "7.62 MM", damage: 40, fireRate: .22, magazineSize: 30, reserveSize: 120, reloadTime: 1.9, color: "#b58b54" },
+  { id: "m4", name: "M4", type: "ASSAULT RIFLE", mode: "AUTO", ammoType: "5.56 MM", damage: 28, fireRate: .105, magazineSize: 30, reserveSize: 150, reloadTime: 1.45, color: "#a7bd79" },
+  { id: "pkm", name: "PKM", type: "LIGHT MACHINE GUN", mode: "AUTO", ammoType: "7.62 MM", damage: 31, fireRate: .09, magazineSize: 60, reserveSize: 180, reloadTime: 2.8, color: "#c5a85c" },
+  { id: "scar", name: "SCAR-H", type: "BATTLE RIFLE", mode: "AUTO", ammoType: "7.62 MM", damage: 38, fireRate: .2, magazineSize: 25, reserveSize: 125, reloadTime: 1.75, color: "#c6aa76" },
+  { id: "mp5", name: "MP5", type: "SUBMACHINE GUN", mode: "AUTO", ammoType: "9 MM", damage: 22, fireRate: .075, magazineSize: 32, reserveSize: 160, reloadTime: 1.3, color: "#8ba6a1" },
+  { id: "m24", name: "M24", type: "SNIPER RIFLE", mode: "SEMI", ammoType: "7.62 MM", damage: 80, fireRate: .9, magazineSize: 5, reserveSize: 40, reloadTime: 2.35, color: "#c49b68" }
+];
 const FOV = 82;
 const keys = new Set();
 const blockers = [];
@@ -29,6 +37,7 @@ let renderer;
 let scene;
 let camera;
 let weapon;
+let selectedGun = GUNS[1];
 let muzzleLight;
 let zoneRing;
 let player;
@@ -40,6 +49,7 @@ let zoneRadius = 44.8;
 let zoneMode = "wait";
 let zoneTimer = 105;
 let reloadTimer = 0;
+let fireCooldown = 0;
 let noticeTimer = 0;
 let recoil = 0;
 let walkPhase = 0;
@@ -60,6 +70,7 @@ let lastMouseX = 0;
 let lastMouseY = 0;
 let sun;
 let sky;
+let loadoutWasRunning = false;
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const random = (min, max) => min + Math.random() * (max - min);
@@ -823,9 +834,49 @@ function createWeapon() {
   polymer.emissiveIntensity = .6;
   metal.emissive.setHex(0x191c19);
   metal.emissiveIntensity = .35;
+  const details = new THREE.Group();
+  details.name = "weapon profile details";
+  const ammoBox = new THREE.Mesh(new RoundedBoxGeometry(.17, .18, .24, 3, .025), polymer);
+  ammoBox.position.set(.075, -.2, -.18);
+  details.add(ammoBox);
+  const ammoBoxBand = new THREE.Mesh(new RoundedBoxGeometry(.18, .025, .25, 2, .008), metal);
+  ammoBoxBand.position.set(.075, -.2, -.18);
+  details.add(ammoBoxBand);
+  for (const side of [-1, 1]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(.012, .018, .38, 7), metal);
+    leg.position.set(.075 + side * .11, -.22, -.59);
+    leg.rotation.z = side * -.28;
+    details.add(leg);
+  }
+  weapon.add(details);
+  weapon.userData.visualParts = { receiverMat, polymer, metal, magazine, stock, barrel, details };
+  weapon.userData.detailMeshes = details.children;
+  applyGunVisual();
   const cameraFill = new THREE.PointLight(0xe5e0ce, 28, 4.5, 2);
   cameraFill.position.set(-.25, .35, .4);
   camera.add(cameraFill);
+}
+
+function applyGunVisual() {
+  if (!weapon?.userData.visualParts) return;
+  const { receiverMat, polymer, metal, magazine, stock, barrel, details } = weapon.userData.visualParts;
+  const colors = {
+    ak45: [0x6a4930, 0x805939],
+    m4: [0x41453d, 0x4b5349],
+    pkm: [0x41443a, 0x5b5948],
+    scar: [0x75634a, 0x81704f],
+    mp5: [0x333a38, 0x46504b],
+    m24: [0x705238, 0x766047]
+  };
+  const [furnitureColor, receiverColor] = colors[selectedGun.id];
+  polymer.color.setHex(furnitureColor);
+  receiverMat.color.setHex(receiverColor);
+  metal.color.setHex(selectedGun.id === "ak45" || selectedGun.id === "m24" ? 0x77705e : 0x85867d);
+  magazine.scale.set(1, selectedGun.magazineSize > 40 ? 1.28 : selectedGun.magazineSize <= 5 ? .76 : 1, 1);
+  magazine.rotation.z = selectedGun.id === "ak45" ? -.12 : 0;
+  stock.scale.set(selectedGun.id === "m24" ? 1.22 : 1, 1, selectedGun.id === "mp5" ? .75 : 1);
+  barrel.scale.set(1, selectedGun.id === "m24" ? 1.55 : selectedGun.id === "mp5" ? .72 : selectedGun.id === "pkm" ? 1.18 : 1, 1);
+  details.visible = selectedGun.id === "pkm";
 }
 
 function findSpawn(minDistance = 0, avoid) {
@@ -889,11 +940,130 @@ function updateHud() {
   $("#armorText").textContent = Math.ceil(player.armor);
   $("#healthFill").style.width = `${clamp(player.health, 0, 100)}%`;
   $("#armorFill").style.width = `${clamp(player.armor, 0, 100)}%`;
+  $(".weapon-name").textContent = selectedGun.name;
+  $(".weapon-type").innerHTML = `${selectedGun.type} <b>·</b> ${selectedGun.mode}`;
+  $(".ammo-label").textContent = selectedGun.ammoType;
   $("#ammoText").textContent = reloadTimer > 0 ? "··" : String(player.ammo).padStart(2, "0");
   $("#reserveText").textContent = String(player.reserve).padStart(3, "0");
   $("#zoneTimer").textContent = formatTime(zoneTimer);
   $("#zoneStatus").textContent = zoneMode === "wait" ? "SHRINKS IN" : "ZONE SHRINKING";
   $("#zoneCard").classList.toggle("danger", zoneMode === "shrink");
+}
+
+function gunSvg(gun) {
+  const barrel = gun.id === "m24" ? "M282 65h116v10H282z" : gun.id === "mp5" ? "M276 65h58v10h-58z" : "M282 65h90v10h-90z";
+  const magazine = gun.id === "pkm"
+    ? "M176 98h72v31h-72z"
+    : gun.id === "m24"
+      ? "M190 96h33v33h-33z"
+      : gun.id === "ak45"
+        ? "M194 96h39l9 54-22 8-24-48z"
+        : "M190 96h37l-4 49h-30z";
+  const stock = gun.id === "mp5" ? "M49 57h71v18H49z" : gun.id === "m24" ? "M28 52h124v28H28z" : "M35 55h111v22H35z";
+  const optic = gun.id === "m24" || gun.id === "scar"
+    ? '<path d="M202 40h45v20h-45zM211 34h27v6h-27z" />'
+    : '<path d="M207 49h31v13h-31z" />';
+  return `<svg viewBox="0 0 440 180" class="gun-svg gun-${gun.id}" style="--gun-accent:${gun.color}">
+    <g class="gun-outline">
+      <path d="${stock}" />
+      <path d="M119 57h171v43H119z" />
+      <path d="M136 48h133v12H136z" />
+      <path d="M160 100h104v13H160z" />
+      <path d="M155 95h15v45h-15z" />
+      <path d="M174 100h12v31h-12z" />
+      <path d="M280 62h20v17h-20z" />
+      <path d="${barrel}" />
+      <path d="${magazine}" />
+      <path d="M173 94h23v5h-23z" />
+      <path d="M129 101h31v35h-31z" />
+      <path d="M148 133h25v7h-25z" />
+      ${optic}
+      <path d="M371 62h11v16h-11z" />
+      <path d="M91 52h26v29H91z" />
+      <path d="M125 48v-9h124v9" />
+    </g>
+    <g class="gun-detail">
+      <path d="M55 62h57M139 67h134M203 55h30M297 68h74" />
+      <path d="M181 74v15M190 74v15M199 74v15M208 74v15M217 74v15" />
+      <path d="M135 111h19M135 119h19" />
+      ${gun.id === "pkm" ? '<path d="M185 131 167 164M236 131l19 33M169 164h18M247 164h18" />' : ""}
+      ${gun.id === "ak45" ? '<path d="m200 111 23 43M206 108l23 42" />' : ""}
+      ${gun.id === "m24" ? '<path d="M49 53 89 49M58 78l49 7" />' : ""}
+    </g>
+  </svg>`;
+}
+
+function renderLoadout() {
+  const list = $("#gunList");
+  list.innerHTML = GUNS.map((gun, index) => `
+    <button class="gun-option${gun.id === selectedGun.id ? " selected" : ""}" type="button"
+      data-gun="${gun.id}" aria-pressed="${gun.id === selectedGun.id}">
+      <span class="gun-option-index">0${index + 1}</span>
+      <span class="gun-option-art">${gunSvg(gun)}</span>
+      <span class="gun-option-copy"><strong>${gun.name}</strong><small>${gun.type}</small></span>
+      <span class="gun-option-damage">${gun.damage}<small>DMG</small></span>
+    </button>`).join("");
+  list.querySelectorAll(".gun-option").forEach(button => {
+    button.addEventListener("click", () => selectGun(button.dataset.gun));
+  });
+  updateLoadoutDetails();
+}
+
+function updateLoadoutDetails() {
+  const index = GUNS.findIndex(gun => gun.id === selectedGun.id) + 1;
+  $("#selectedGunIndex").textContent = `0${index} / 0${GUNS.length}`;
+  $("#selectedGunName").textContent = selectedGun.name;
+  $("#selectedGunType").textContent = `${selectedGun.type} · ${selectedGun.mode}`;
+  $("#selectedGunDamage").textContent = String(selectedGun.damage);
+  $("#equipGunName").textContent = selectedGun.name;
+  $("#gunArtwork").innerHTML = gunSvg(selectedGun);
+  const stats = [
+    { name: "POWER", value: Math.round(selectedGun.damage / 80 * 100) },
+    { name: "FIRE RATE", value: Math.round((1 - selectedGun.fireRate / 1) * 100) },
+    { name: "MAG SIZE", value: Math.round(selectedGun.magazineSize / 60 * 100) }
+  ];
+  $("#gunStats").innerHTML = stats.map(stat => `
+    <div class="gun-stat"><span>${stat.name}</span><div><i style="width:${clamp(stat.value, 8, 100)}%"></i></div></div>`).join("");
+  $("#gunList").querySelectorAll(".gun-option").forEach(button => {
+    const active = button.dataset.gun === selectedGun.id;
+    button.classList.toggle("selected", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+}
+
+function selectGun(gunId) {
+  const gun = GUNS.find(item => item.id === gunId);
+  if (!gun) throw new Error(`Unknown loadout weapon: ${gunId}`);
+  selectedGun = gun;
+  applyGunVisual();
+  fireCooldown = 0;
+  if (player) {
+    player.ammo = selectedGun.magazineSize;
+    player.reserve = selectedGun.reserveSize;
+    reloadTimer = 0;
+    updateHud();
+  }
+  updateLoadoutDetails();
+}
+
+function openLoadouts() {
+  loadoutWasRunning = running && !paused;
+  if (running) {
+    paused = true;
+    if (document.pointerLockElement === canvas) document.exitPointerLock();
+  }
+  updateLoadoutDetails();
+  $("#loadoutScreen").classList.remove("hidden");
+}
+
+function closeLoadouts() {
+  $("#loadoutScreen").classList.add("hidden");
+  if (loadoutWasRunning) {
+    paused = false;
+    clock.getDelta();
+    if (!touchMode) requestCapture();
+  }
+  loadoutWasRunning = false;
 }
 
 function formatTime(seconds) {
@@ -909,7 +1079,15 @@ function showNotice(message) {
 
 function resetMatch() {
   clearMatchEntities();
-  player = { ...findSpawn(), health: 100, armor: 50, ammo: 30, reserve: 120, medkits: 1, pitch: 0 };
+  player = {
+    ...findSpawn(),
+    health: 100,
+    armor: 50,
+    ammo: selectedGun.magazineSize,
+    reserve: selectedGun.reserveSize,
+    medkits: 1,
+    pitch: 0
+  };
   touchMovement.forward = 0;
   touchMovement.sideways = 0;
   touchFiring = false;
@@ -953,6 +1131,7 @@ function resetMatch() {
   zoneMode = "wait";
   zoneTimer = 105;
   reloadTimer = 0;
+  fireCooldown = 0;
   recoil = 0;
   time = 0;
   updateHud();
@@ -1090,11 +1269,12 @@ function movePlayer(dt) {
 }
 
 function fire() {
-  if (!running || paused || player.health <= 0 || reloadTimer > 0) return;
+  if (!running || paused || player.health <= 0 || reloadTimer > 0 || fireCooldown > 0) return;
   if (player.ammo <= 0) {
     showNotice("PRESS R TO RELOAD");
     return;
   }
+  fireCooldown = selectedGun.fireRate;
   player.ammo--;
   recoil = Math.min(.11, recoil + .038);
   muzzleLight.intensity = 13;
@@ -1113,7 +1293,7 @@ function fire() {
   const hit = intersections.find(item => item.object.userData.bot || blockers.includes(item.object));
   if (hit?.object.userData.bot) {
     const target = hit.object.userData.bot;
-    target.health -= 34;
+    target.health -= selectedGun.damage;
     target.hitFlash = .15;
     const marker = $("#hitMarker");
     marker.classList.remove("visible");
@@ -1132,8 +1312,8 @@ function fire() {
 }
 
 function reload() {
-  if (!running || paused || reloadTimer > 0 || player.ammo >= 30 || player.reserve <= 0) return;
-  reloadTimer = 1.5;
+  if (!running || paused || reloadTimer > 0 || player.ammo >= selectedGun.magazineSize || player.reserve <= 0) return;
+  reloadTimer = selectedGun.reloadTime;
   showNotice("RELOADING");
   updateHud();
 }
@@ -1329,11 +1509,12 @@ function updateWeapon(dt, moving) {
 
 function animate(dt) {
   time += dt;
+  fireCooldown = Math.max(0, fireCooldown - dt);
   if (touchFiring) {
     touchFireTimer -= dt;
     if (touchFireTimer <= 0) {
       fire();
-      touchFireTimer = .14;
+      touchFireTimer = selectedGun.fireRate;
       if (player.ammo <= 0) touchFiring = false;
     }
   }
@@ -1348,7 +1529,7 @@ function animate(dt) {
   if (reloadTimer > 0) {
     reloadTimer -= dt;
     if (reloadTimer <= 0) {
-      const loaded = Math.min(30 - player.ammo, player.reserve);
+      const loaded = Math.min(selectedGun.magazineSize - player.ammo, player.reserve);
       player.ammo += loaded;
       player.reserve -= loaded;
       reloadTimer = 0;
@@ -1424,6 +1605,7 @@ function boot() {
   }
   makeScene();
   resetMatch();
+  renderLoadout();
   $("#zoneTimer").textContent = formatTime(zoneTimer);
   $("#aliveCount").textContent = String(BOT_COUNT + 1);
   window.addEventListener("resize", resize);
@@ -1469,7 +1651,7 @@ function boot() {
     touchFirePointer = event.pointerId;
     fireButton.setPointerCapture(event.pointerId);
     touchFiring = true;
-    touchFireTimer = .14;
+    touchFireTimer = selectedGun.fireRate;
     fire();
   });
   const releaseFire = event => {
@@ -1507,6 +1689,11 @@ function boot() {
   canvas.addEventListener("pointercancel", releaseLook);
   document.addEventListener("keydown", event => {
     keys.add(event.code);
+    if (event.code === "Escape" && !$("#loadoutScreen").classList.contains("hidden")) {
+      event.preventDefault();
+      closeLoadouts();
+      return;
+    }
     if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.code)) event.preventDefault();
     if (event.code === "KeyR") reload();
     if (event.code === "KeyE" && running && !paused) useMedkit();
@@ -1558,6 +1745,13 @@ function boot() {
   window.addEventListener("mouseup", () => { dragging = false; });
   $("#startButton").addEventListener("click", startMatch);
   $("#playAgainButton").addEventListener("click", startMatch);
+  $("#menuLoadouts").addEventListener("click", openLoadouts);
+  $("#headerLoadouts").addEventListener("click", openLoadouts);
+  $("#closeLoadouts").addEventListener("click", closeLoadouts);
+  $("#equipGun").addEventListener("click", closeLoadouts);
+  $("#loadoutScreen").addEventListener("click", event => {
+    if (event.target === $("#loadoutScreen")) closeLoadouts();
+  });
   frame();
 }
 

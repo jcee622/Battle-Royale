@@ -18,6 +18,7 @@
       <a class="brand" href="#" aria-label="Last Drop home"><span class="brand-mark">L</span><span>LAST<span
             class="brand-light">DROP</span></span></a>
       <div class="match-tag"><span class="live-dot"></span> SOLO · ISLAND 07</div>
+      <button id="headerLoadouts" class="header-loadouts" type="button">LOADOUTS <span>↗</span></button>
       <div class="top-right"><span class="signal"><i></i><i></i><i></i><i></i></span><span>LIVE MATCH</span></div>
     </header>
 
@@ -88,7 +89,10 @@
         <div class="eyebrow"><span></span> ONE ISLAND. ONE SURVIVOR.</div>
         <h1>DROP IN.<br><span>OUTLAST.</span></h1>
         <p class="intro">The circle's closing. Gear up, keep moving, and be the last one standing.</p>
-        <button id="startButton" class="primary-button"><span>DEPLOY NOW</span><b>→</b></button>
+        <div class="menu-actions">
+          <button id="startButton" class="primary-button"><span>DEPLOY NOW</span><b>→</b></button>
+          <button id="menuLoadouts" class="secondary-button" type="button">LOADOUTS <span>↗</span></button>
+        </div>
         <div class="control-hint"><span>W A S D</span> MOVE <i>·</i> <span>MOUSE</span> AIM <i>·</i> <span>CLICK</span>
           FIRE</div>
         <div class="extra-hint"><span>R</span> RELOAD <i>·</i> <span>SHIFT</span> SPRINT <i>·</i> <span>E</span> USE
@@ -107,6 +111,73 @@
           <div><span>PLACEMENT</span><strong id="finalPlace">#1</strong></div>
         </div>
         <button id="playAgainButton" class="primary-button"><span>PLAY AGAIN</span><b>→</b></button>
+      </div>
+    </section>
+
+    <section id="loadoutScreen" class="loadout-overlay hidden" aria-labelledby="loadoutTitle" aria-modal="true"
+      role="dialog">
+      <div class="loadout-panel">
+        <header class="loadout-header">
+          <div>
+            <div class="eyebrow"><span></span> OPERATOR CONFIGURATION</div>
+            <h2 id="loadoutTitle">YOUR LOADOUT</h2>
+          </div>
+          <button id="closeLoadouts" class="close-loadouts" type="button" aria-label="Close loadouts">×</button>
+        </header>
+        <div class="loadout-content">
+          <section class="operator-preview" aria-label="Character preview">
+            <div class="preview-kicker">OPERATOR <span>01 / SOLO</span></div>
+            <div class="operator-stage">
+              <div class="operator-glow"></div>
+              <svg class="operator-art" viewBox="0 0 260 400" role="img" aria-label="Armored operator">
+                <defs>
+                  <linearGradient id="operatorArmor" x1="0" x2="1" y1="0" y2="1">
+                    <stop stop-color="#777b65" />
+                    <stop offset="1" stop-color="#30382f" />
+                  </linearGradient>
+                  <linearGradient id="operatorPants" x1="0" x2="1" y1="0" y2="1">
+                    <stop stop-color="#454a3d" />
+                    <stop offset="1" stop-color="#252d26" />
+                  </linearGradient>
+                </defs>
+                <ellipse cx="130" cy="382" rx="76" ry="10" fill="#c9ff3b" opacity=".14" />
+                <path d="M92 251 69 354l15 25h39l9-93 13 93h41l13-25-24-103z" fill="url(#operatorPants)" />
+                <path d="m76 351 36 4-2 26H70l-9-11zM150 355l37-4 18 18-8 12h-48z" fill="#252922" />
+                <path d="m82 144-24 23-10 73 22 8 19-53 2 65 79 4 5-72 20 57 22-9-16-77-29-24z" fill="url(#operatorArmor)" />
+                <path d="m91 153 38-15 39 15 13 68-48 18-53-20z" fill="#59604e" stroke="#96967a" stroke-opacity=".35" />
+                <path d="m102 163 27-9 30 10 8 39-35 15-38-14z" fill="#30382f" />
+                <path d="M96 167 72 179l-13 57 13 16 15-8 13-45zM164 166l23 13 13 58-12 16-16-8-12-45z" fill="#555a49" />
+                <path d="m68 244 16 6-7 18-18-5zM187 244l-17 6 8 18 18-5z" fill="#282d26" />
+                <path d="m90 188 19-8 3 35-20 8zM150 180l20 8-2 35-21-8z" fill="#77785c" />
+                <path d="M95 110c0-25 14-42 35-42s36 17 36 42v25l-16 24h-40l-15-24z" fill="#343a32" />
+                <path d="M91 111c0-31 16-52 40-52s40 21 40 52l-11-7-10-19-20 12-29 1z" fill="#74775f" />
+                <path d="M101 110h49l7 17h-63z" fill="#242b26" />
+                <path d="M108 116h36l4 5h-44z" fill="#a5ad8a" opacity=".75" />
+                <path d="M116 132h20v27h-20z" fill="#a17659" />
+                <path d="m104 151 26 10 26-10 11 25-37 18-38-18z" fill="#454b3e" />
+                <path d="m107 234 43-1 4 24-23 13-27-13z" fill="#77785c" />
+                <path d="m114 249 16 4 16-5 7 11-22 14-24-13z" fill="#353b31" />
+                <path d="m84 186-13 38 8 5 17-34zM174 190l17 34-8 5-13-38z" fill="#8d8a69" opacity=".65" />
+              </svg>
+              <div class="operator-name"><strong>FIELD OPERATIVE</strong><span>WINDWARD UNIT · ACTIVE</span></div>
+            </div>
+            <div class="operator-stats"><span>ARMOR<strong>50</strong></span><span>HEALTH<strong>100</strong></span></div>
+          </section>
+          <section class="weapon-selection" aria-label="Choose a weapon">
+            <div class="weapon-preview">
+              <div class="preview-kicker">PRIMARY WEAPON <span id="selectedGunIndex">01 / 06</span></div>
+              <div id="gunArtwork" class="gun-artwork" aria-hidden="true"></div>
+              <div class="selected-gun-info">
+                <div><h3 id="selectedGunName">M4</h3><span id="selectedGunType">ASSAULT RIFLE · AUTO</span></div>
+                <div class="selected-damage"><strong id="selectedGunDamage">28</strong><span>DAMAGE</span></div>
+              </div>
+              <div id="gunStats" class="gun-stats"></div>
+            </div>
+            <div class="arsenal-heading"><span>AVAILABLE WEAPONS</span><span>SELECT ONE</span></div>
+            <div id="gunList" class="gun-list" role="group" aria-label="Available guns"></div>
+            <button id="equipGun" class="equip-button" type="button">EQUIP <span id="equipGunName">M4</span><b>✓</b></button>
+          </section>
+        </div>
       </div>
     </section>
 

@@ -109,6 +109,26 @@ button {
   gap: 10px;
   font-size: 9px;
 }
+.header-loadouts {
+  position: absolute;
+  right: 12.5%;
+  padding: 9px 12px;
+  color: #d7ddce;
+  border: 1px solid #ffffff36;
+  background: #10150f8c;
+  cursor: pointer;
+  font: 9px var(--mono);
+  letter-spacing: 1px;
+}
+.header-loadouts span,
+.secondary-button span {
+  margin-left: 7px;
+  color: var(--acid);
+}
+.header-loadouts:hover {
+  border-color: var(--acid);
+  color: var(--acid);
+}
 .signal {
   display: flex;
   height: 12px;
@@ -529,6 +549,26 @@ h1 span {
     background 0.18s,
     transform 0.18s;
 }
+.menu-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.secondary-button {
+  height: 51px;
+  padding: 0 15px;
+  color: var(--paper);
+  border: 1px solid #c9ff3b9c;
+  background: #121712c7;
+  cursor: pointer;
+  font: 800 10px var(--body);
+  letter-spacing: 1px;
+  transition: background 0.18s, transform 0.18s;
+}
+.secondary-button:hover {
+  background: #26311e;
+  transform: translateY(-2px);
+}
 .primary-button:hover {
   background: #dcff78;
   transform: translateY(-2px);
@@ -571,6 +611,329 @@ h1 span {
 }
 .hidden {
   display: none !important;
+}
+.loadout-overlay {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background: #080b08d9;
+  backdrop-filter: blur(8px);
+}
+.loadout-panel {
+  width: min(1120px, 100%);
+  max-height: min(850px, 94vh);
+  overflow: auto;
+  border: 1px solid #d6e5c72e;
+  background: linear-gradient(145deg, #1d241e, #111611 68%);
+  box-shadow: 0 24px 90px #000b;
+}
+.loadout-header {
+  min-height: 84px;
+  padding: 18px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #ffffff1b;
+}
+.loadout-header .eyebrow {
+  font-size: 8px;
+}
+.loadout-header h2 {
+  margin: 8px 0 0;
+  color: var(--paper);
+  font: 800 28px/1 var(--display);
+  letter-spacing: 1px;
+}
+.close-loadouts {
+  width: 38px;
+  height: 38px;
+  color: #c9d0c3;
+  border: 1px solid #ffffff38;
+  background: transparent;
+  cursor: pointer;
+  font: 28px/1 var(--body);
+}
+.close-loadouts:hover {
+  color: var(--acid);
+  border-color: var(--acid);
+}
+.loadout-content {
+  min-height: 620px;
+  padding: 24px 26px 26px;
+  display: grid;
+  grid-template-columns: minmax(260px, .76fr) minmax(480px, 1.24fr);
+  gap: 25px;
+}
+.operator-preview,
+.weapon-selection {
+  min-width: 0;
+}
+.preview-kicker,
+.arsenal-heading {
+  display: flex;
+  justify-content: space-between;
+  color: #a9b19f;
+  font: 8px var(--mono);
+  letter-spacing: 1.1px;
+}
+.preview-kicker span,
+.arsenal-heading span:last-child {
+  color: #737e70;
+}
+.operator-stage {
+  position: relative;
+  height: 480px;
+  margin-top: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  border: 1px solid #d7e2c61b;
+  background:
+    linear-gradient(0deg, #c9ff3b0a 1px, transparent 1px),
+    linear-gradient(90deg, #c9ff3b0a 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 54%, #4f5c3a65, #1a211b 67%);
+  background-size: 34px 34px, 34px 34px, auto;
+}
+.operator-stage::before {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid #ffffff16;
+  content: "";
+  pointer-events: none;
+}
+.operator-glow {
+  position: absolute;
+  bottom: 34px;
+  width: 230px;
+  height: 38px;
+  border: 1px solid #c9ff3b5c;
+  border-radius: 50%;
+  box-shadow: 0 0 38px #c9ff3b24, inset 0 0 18px #c9ff3b12;
+}
+.operator-art {
+  position: relative;
+  z-index: 1;
+  width: min(83%, 250px);
+  height: 89%;
+  filter: drop-shadow(0 10px 24px #0009);
+}
+.operator-name {
+  position: absolute;
+  z-index: 2;
+  right: 17px;
+  bottom: 17px;
+  left: 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-shadow: 0 2px 6px #000;
+}
+.operator-name strong {
+  font: 700 12px var(--display);
+  letter-spacing: 1px;
+}
+.operator-name span {
+  color: #a7b09f;
+  font: 7px var(--mono);
+  letter-spacing: .8px;
+}
+.operator-stats {
+  margin-top: 12px;
+  padding: 12px;
+  display: flex;
+  justify-content: space-between;
+  border: 1px solid #ffffff1b;
+  background: #0c100ca8;
+  color: #8d9788;
+  font: 8px var(--mono);
+  letter-spacing: .8px;
+}
+.operator-stats strong {
+  margin-left: 9px;
+  color: var(--paper);
+  font: 700 15px var(--display);
+}
+.weapon-preview {
+  min-height: 275px;
+  padding: 14px 16px 12px;
+  border: 1px solid #d7e2c622;
+  background: linear-gradient(135deg, #333c2d75, #101510c9);
+}
+.gun-artwork {
+  height: 118px;
+  display: grid;
+  place-items: center;
+  margin: 7px 0 1px;
+  background: radial-gradient(ellipse at center, #b8cf7920, transparent 68%);
+}
+.gun-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.gun-outline {
+  fill: #41483d;
+  stroke: #b7c1aa;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.gun-detail {
+  fill: none;
+  stroke: var(--gun-accent, #c9ff3b);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .8;
+}
+.selected-gun-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.selected-gun-info h3 {
+  margin: 0;
+  color: var(--paper);
+  font: 800 28px/1 var(--display);
+  letter-spacing: 1px;
+}
+.selected-gun-info span {
+  display: block;
+  margin-top: 5px;
+  color: #9da798;
+  font: 8px var(--mono);
+  letter-spacing: .65px;
+}
+.selected-damage {
+  padding-left: 15px;
+  text-align: right;
+  border-left: 1px solid #ffffff25;
+}
+.selected-damage strong {
+  color: var(--acid);
+  font: 700 23px/1 var(--display);
+}
+.selected-damage span {
+  font-size: 7px;
+}
+.gun-stats {
+  margin-top: 13px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.gun-stat > span {
+  display: block;
+  margin-bottom: 5px;
+  color: #879282;
+  font: 7px var(--mono);
+}
+.gun-stat > div {
+  height: 3px;
+  background: #ffffff20;
+}
+.gun-stat i {
+  display: block;
+  height: 100%;
+  background: var(--acid);
+}
+.arsenal-heading {
+  margin: 19px 0 9px;
+}
+.gun-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.gun-option {
+  position: relative;
+  min-width: 0;
+  min-height: 94px;
+  padding: 9px;
+  display: grid;
+  grid-template-rows: 38px auto;
+  text-align: left;
+  color: var(--paper);
+  border: 1px solid #ffffff21;
+  background: #151a15c9;
+  cursor: pointer;
+  transition: border-color .16s, background .16s;
+}
+.gun-option:hover,
+.gun-option.selected {
+  border-color: var(--acid);
+  background: #2a3422c9;
+}
+.gun-option-index {
+  position: absolute;
+  top: 6px;
+  left: 7px;
+  color: #73806c;
+  font: 7px var(--mono);
+}
+.gun-option-art {
+  width: 100%;
+  height: 39px;
+}
+.gun-option-art .gun-detail {
+  stroke-width: 3;
+}
+.gun-option-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.gun-option-copy strong {
+  overflow: hidden;
+  font: 700 13px/1 var(--display);
+  letter-spacing: .5px;
+  text-overflow: ellipsis;
+}
+.gun-option-copy small {
+  overflow: hidden;
+  color: #8f9988;
+  font: 6px var(--mono);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.gun-option-damage {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  color: var(--acid);
+  font: 700 10px var(--mono);
+}
+.gun-option-damage small {
+  display: block;
+  color: #879282;
+  font: 6px var(--mono);
+}
+.equip-button {
+  width: 100%;
+  height: 42px;
+  margin-top: 12px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #151a12;
+  border: 0;
+  background: var(--acid);
+  cursor: pointer;
+  font: 800 10px var(--body);
+  letter-spacing: 1px;
+}
+.equip-button:hover {
+  background: #dcff78;
+}
+.equip-button b {
+  margin-left: auto;
+  font: 18px var(--body);
 }
 .touch-controls {
   position: absolute;
@@ -689,6 +1052,11 @@ h1 span {
     right: 18px;
     font-size: 0;
   }
+  .header-loadouts {
+    right: 55px;
+    padding: 8px 8px;
+    font-size: 7px;
+  }
   .match-tag {
     font-size: 8px;
     white-space: nowrap;
@@ -781,6 +1149,14 @@ h1 span {
   .menu-panel {
     margin: 28px 0 0 28px;
   }
+  .menu-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .secondary-button {
+    width: 235px;
+    height: 44px;
+  }
   h1 {
     font-size: clamp(64px, 17vw, 92px);
   }
@@ -799,5 +1175,76 @@ h1 span {
     right: 15px;
     bottom: 12px;
     font-size: 7px;
+  }
+  .loadout-overlay {
+    padding: 8px;
+  }
+  .loadout-panel {
+    max-height: 96vh;
+  }
+  .loadout-header {
+    min-height: 68px;
+    padding: 12px 15px;
+  }
+  .loadout-header h2 {
+    font-size: 24px;
+  }
+  .loadout-content {
+    min-height: 0;
+    padding: 15px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .operator-stage {
+    height: 240px;
+  }
+  .operator-art {
+    width: 155px;
+  }
+  .operator-glow {
+    bottom: 28px;
+    width: 180px;
+    height: 27px;
+  }
+  .operator-stats {
+    margin-top: 8px;
+    padding: 8px 10px;
+  }
+  .gun-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .weapon-preview {
+    min-height: 255px;
+  }
+  .gun-artwork {
+    height: 105px;
+  }
+}
+
+@media (max-width: 380px) {
+  .topbar {
+    padding: 0 12px;
+  }
+  .brand {
+    gap: 6px;
+    font-size: 18px;
+  }
+  .brand-mark {
+    width: 25px;
+    height: 25px;
+    font-size: 18px;
+  }
+  .header-loadouts {
+    right: 12px;
+    font-size: 6px;
+  }
+  .top-right {
+    display: none;
+  }
+  .match-tag {
+    display: none;
+  }
+  .menu-panel {
+    margin-left: 20px;
   }
 }
