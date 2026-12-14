@@ -19,6 +19,7 @@
             class="brand-light">DROP</span></span></a>
       <div class="match-tag"><span class="live-dot"></span> SOLO · ISLAND 07</div>
       <button id="headerLoadouts" class="header-loadouts" type="button">LOADOUTS <span>↗</span></button>
+      <button id="headerSettings" class="header-settings" type="button">SETTINGS</button>
       <div class="top-right"><span class="signal"><i></i><i></i><i></i><i></i></span><span>LIVE MATCH</span></div>
     </header>
 
@@ -45,6 +46,13 @@
       <div class="center-reticle" aria-hidden="true"><span></span><i></i><span></span><b></b></div>
       <div id="hitMarker" class="hit-marker" aria-hidden="true">✕</div>
       <div id="notice" class="notice" role="status"></div>
+      <div id="killfeed" class="killfeed" aria-live="polite"></div>
+      <div id="dropNotice" class="drop-notice">PARACHUTE DEPLOYED</div>
+      <div id="spectateHud" class="spectate-hud hidden">
+        <span>SPECTATING</span><strong id="spectateName">OPPONENT</strong>
+        <span>HEALTH <b id="spectateHealth">100</b></span><span>ALIVE <b id="spectateAlive">09</b></span>
+        <button id="spectateNext" type="button">NEXT PLAYER ›</button>
+      </div>
 
       <div class="bottom-hud">
         <div class="vitals">
@@ -71,6 +79,8 @@
             </svg></div>
         </div>
       </div>
+      <div id="grenadeHud" class="grenade-hud">MEDKITS <strong id="medkitCount">01</strong><span class="hud-divider"></span>GRENADES <strong id="grenadeCount">02</strong></div>
+      <div id="interactPrompt" class="interact-prompt hidden" role="status"></div>
     </section>
 
     <div id="touchControls" class="touch-controls" aria-label="Touch controls">
@@ -81,6 +91,9 @@
         <button id="fireButton" class="touch-button fire-button" aria-label="Fire">FIRE</button>
         <button id="reloadButton" class="touch-button" aria-label="Reload">RELOAD</button>
         <button id="medkitButton" class="touch-button" aria-label="Use medkit">MEDKIT</button>
+        <button id="grenadeButton" class="touch-button" aria-label="Throw grenade">GRENADE</button>
+        <button id="swapButton" class="touch-button swap-button hidden" aria-label="Swap weapon">SWAP</button>
+        <button id="aimButton" class="touch-button" aria-label="Aim down sights">AIM</button>
       </div>
     </div>
 
@@ -88,17 +101,38 @@
       <div class="menu-panel">
         <div class="eyebrow"><span></span> ONE ISLAND. ONE SURVIVOR.</div>
         <h1>DROP IN.<br><span>OUTLAST.</span></h1>
-        <p class="intro">The circle's closing. Gear up, keep moving, and be the last one standing.</p>
+        <p class="intro">The circle's closing. Steer your drop, gear up, and be the last one standing.</p>
         <div class="menu-actions">
           <button id="startButton" class="primary-button"><span>DEPLOY NOW</span><b>→</b></button>
           <button id="menuLoadouts" class="secondary-button" type="button">LOADOUTS <span>↗</span></button>
+          <button id="menuSettings" class="secondary-button" type="button">SETTINGS</button>
         </div>
+        <div class="record-stats"><span>WINS <strong id="savedWins">0</strong></span><span>KILLS <strong id="savedKills">0</strong></span><span>BEST <strong id="savedBest">#10</strong></span></div>
+        <ol id="matchHistory" class="match-history" aria-label="Recent match history"></ol>
         <div class="control-hint"><span>W A S D</span> MOVE <i>·</i> <span>MOUSE</span> AIM <i>·</i> <span>CLICK</span>
           FIRE</div>
-        <div class="extra-hint"><span>R</span> RELOAD <i>·</i> <span>SHIFT</span> SPRINT <i>·</i> <span>E</span> USE
-          MEDKIT <i>·</i> <span>ESC</span> PAUSE</div>
+        <div class="extra-hint"><span>R</span> RELOAD <i>·</i> <span>SHIFT</span> SPRINT <i>·</i> <span>E</span> MEDKIT
+          <i>·</i> <span>G</span> GRENADE (HOLD TO AIM) <i>·</i> <span>RIGHT CLICK / C</span> ADS <i>·</i> <span>ESC</span> PAUSE</div>
       </div>
       <div class="menu-corner">SECTOR 07 <span>·</span> WINDWARD ISLANDS</div>
+    </section>
+
+    <section id="settingsScreen" class="loadout-overlay hidden" aria-labelledby="settingsTitle" aria-modal="true" role="dialog">
+      <div class="settings-panel">
+        <header class="loadout-header">
+          <div><div class="eyebrow"><span></span> GAME PREFERENCES</div><h2 id="settingsTitle">SETTINGS</h2></div>
+          <button id="closeSettings" class="close-loadouts" type="button" aria-label="Close settings">×</button>
+        </header>
+        <label class="setting-row" for="sensitivitySetting"><span>MOUSE SENSITIVITY</span><output id="sensitivityValue">1.00×</output><input id="sensitivitySetting" type="range" min="0.25" max="2.5" step="0.05"></label>
+        <label class="setting-row" for="volumeSetting"><span>VOLUME</span><output id="volumeValue">45%</output><input id="volumeSetting" type="range" min="0" max="1" step="0.05"></label>
+        <label class="setting-row" for="graphicsSetting"><span>GRAPHICS QUALITY</span><select id="graphicsSetting"><option value="low">LOW · PHONE</option><option value="medium">MEDIUM</option><option value="high">HIGH</option></select></label>
+        <label class="setting-row" for="adsModeSetting"><span>AIM DOWN SIGHTS</span><select id="adsModeSetting"><option value="hold">HOLD</option><option value="toggle">TOGGLE</option></select></label>
+        <section class="binding-section" aria-label="Keyboard bindings">
+          <div class="binding-heading">KEYBOARD CONTROLS <span>SELECT A BINDING, THEN PRESS A KEY</span></div>
+          <div id="bindingList" class="binding-list"></div>
+        </section>
+        <button id="resetSettings" class="reset-settings" type="button">RESET SETTINGS TO DEFAULTS</button>
+      </div>
     </section>
 
     <section id="endScreen" class="screen-overlay hidden">
@@ -173,7 +207,7 @@
               </div>
               <div id="gunStats" class="gun-stats"></div>
             </div>
-            <div class="arsenal-heading"><span>AVAILABLE WEAPONS</span><span>SELECT ONE</span></div>
+            <div class="arsenal-heading"><span>AVAILABLE WEAPONS</span><span>LOCKS AFTER LANDING</span></div>
             <div id="gunList" class="gun-list" role="group" aria-label="Available guns"></div>
             <button id="equipGun" class="equip-button" type="button">EQUIP <span id="equipGunName">M4</span><b>✓</b></button>
           </section>
